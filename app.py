@@ -25,7 +25,7 @@ pg = st.navigation({
         st.Page(pagina_inicio, title="Bienvenida", icon=":material/home:", default=True),
     ],
     "Cimentaciones": [
-        st.Page("pages/01_Bulbos_de_Presion.py", title="Bulbos de Presión", icon=":material/layers:"),
+        st.Page("pages/01_bulbos_de_presion.py", title="Bulbos de Presión", icon=":material/layers:"),
     ],
 })
 

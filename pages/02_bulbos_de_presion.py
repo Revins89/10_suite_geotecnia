@@ -12,8 +12,8 @@ import streamlit as st
 # Configuracion de la pagina
 st.set_page_config(page_title='Bulbos de Presión', layout='wide')
 
-st.title('INCREMENTO DE ESFUERZOS — SUPERPOSICIÓN BULBOS DE PRESIÓN')
-st.caption('Program author Cristhian Guanoluisa Erazo, Eng., MSc. | CGE v2.0 2026')
+st.title('SUPERPOSICIÓN BULBOS DE PRESIÓN')
+st.caption('Desarrollado por Cristhian Guanoluisa Erazo, Ing., MSc. | v1.0 - 2026')
 
 # _________ PANEL LATERAL (ENTRADAS) _________
 st.sidebar.header('Datos de Entrada')
@@ -22,7 +22,7 @@ L = st.sidebar.number_input(
     'Separación entre ejes — L (m)', min_value=0.1, value=3.5, step=0.1, format='%.2f',
     )
 
-with st.sidebar.expander('Plinto 1 (Izquierda)', expanded=True):
+with st.sidebar.expander('Plinto 1 (Izquierda)', expanded=False):
     P1 = st.number_input(
         'Carga P1 (kN)', min_value=0.0, value=80.0, step=5.0, format='%.1f'
     )
@@ -33,7 +33,7 @@ with st.sidebar.expander('Plinto 1 (Izquierda)', expanded=True):
         'Largo L1 (m)', min_value=0.1, value=2.0, step=0.1, format='%.2f'
     )
 
-with st.sidebar.expander('Plinto 2 (Derecha)', expanded=True):
+with st.sidebar.expander('Plinto 2 (Derecha)', expanded=False):
     P2 = st.number_input(
         'Carga P2 (kN)', min_value=0.0, value=80.0, step=5.0, format='%.1f'
         )
@@ -44,9 +44,11 @@ with st.sidebar.expander('Plinto 2 (Derecha)', expanded=True):
         'Largo L2 (m)', min_value=0.1, value=2.0, step=0.1, format='%.2f'
         )
 
+slot_consulta = st.sidebar.container()
+
 with st.sidebar.expander('Opciones de Gráfico', expanded=False):
     esc = st.select_slider(
-        'Resolución de malla (m)', options=[0.01, 0.02, 0.05, 0.1], value=0.02
+        'Resolución de malla (m)', options=[0.01, 0.02, 0.05, 0.1, 0.2], value=0.02
         )
     tick_size = st.slider(
         'Tamaño etiquetas isóbaras', min_value=8, max_value=16, value=12, step=1
@@ -118,6 +120,25 @@ R = S1 + S2
 
 t1 = default_timer()
 
+# _________ CONSULTA PUNTUAL EN EL PANEL LATERAL _________
+with slot_consulta.expander('Consulta Puntual (Δσz)', expanded=False):
+    x_pt = st.number_input(
+        'Distancia X (m)', min_value=float(x_min), max_value=float(x_max), value=1.0, step=float(esc), format='%.2f',
+    )
+    z_pt = st.number_input(
+        'Profundidad Z (m)', min_value=0.0, max_value=float(z_max), value=1.0, step=float(esc), format='%.2f',
+    )
+
+    # Cálculo exacto en el punto consultado (evita división por cero en z=0)
+    z_pt_calc = 1e-5 if z_pt == 0.0 else z_pt
+    s1_pt = esfuerzo_plinto(np.array(x_pt), np.array(z_pt_calc), 0.0, B1, L1, q1)
+    s2_pt = esfuerzo_plinto(np.array(x_pt), np.array(z_pt_calc), L, B2, L2, q2)
+    ds_pt = float(s1_pt + s2_pt)
+
+    st.metric(
+        label='Incremento Δσz en (X, Z)', value=f'{ds_pt:.3f} kPa', icon=":material/my_location:", border=True,
+    )
+    
 # _________ MÉTRICAS RÁPIDAS EN PANTALLA _________
 col1, col2, col3, col4 = st.columns(4)
 col1.metric('q₁ (Plinto 1)', f'{q1:.2f} kPa',icon=":material/vertical_align_bottom:", border=True)
@@ -147,14 +168,14 @@ fig.add_trace(
             labelfont=dict(size=tick_size, color='white'),
                     ),
         line=dict(color='rgba(255,255,255,1)', width=1),
-        hovertemplate='Dist. : %{x:.2f} m<br>Prof. : %{y:.2f} m<br>Δσz  : %{z:.3f} kPa<extra></extra>',
+        hovertemplate='Dist. X : %{x:.2f} m<br>Prof. Z : %{y:.2f} m<br>Δσz : %{z:.3f} kPa<extra></extra>',
         name='Bulbos de esfuerzo',
     )
 )
 
 fig.update_xaxes(
     side='top',
-    title=dict(text='Distancia H (m)', font=dict(size=titulos_size, color='black')),
+    title=dict(text='Distancia X (m)', font=dict(size=titulos_size, color='black')),
     constrain='domain',
     ticks='outside',
     minor_ticks = 'outside',

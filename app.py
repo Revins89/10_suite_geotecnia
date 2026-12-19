@@ -7,9 +7,27 @@ st.set_page_config(
     layout='wide',
 )
 
+st.markdown(
+    """
+    <style>
+        /* Reduce el espacio entre la línea de Deploy y el título */
+        .block-container {
+            padding-top: 2.1rem;
+        }
+        /* Opcional: quita el margen superior extra que trae st.title() */
+        h1 {
+            padding-top: 0rem !important;
+            margin-top: 0rem !important;
+        }
+    </style>
+    """,
+    unsafe_allow_html=True,
+)
+
 def pagina_inicio():
-    st.title("CGE — Suite de Ingeniería Geotécnica")
-    st.subheader("Program author Cristhian Guanoluisa Erazo, Eng., MSc. | CGE v2.0 2026")
+    st.title("SUITE DE INGENIERÍA GEOTÉCNIA")
+    st.caption('Desarrollado por Cristhian Guanoluisa Erazo, Ing., MSc. | v1.0 - 2026')
+    #st.subheader("Desarrollado por Cristhian Guanoluisa Erazo, Ing., MSc. | v1.0 - 2026")
     st.markdown("""
     Bienvenido a esta colección de herramientas interactivas de libre acceso para el análisis y diseño geotécnico.
 
@@ -25,14 +43,16 @@ pg = st.navigation({
         st.Page(pagina_inicio, title="Bienvenida", icon=":material/home:", default=True),
     ],
     "Cimentaciones": [
-        st.Page("pages/01_bulbos_de_presion.py", title="Bulbos de Presión", icon=":material/layers:"),
+        st.Page("pages/01_distribucion_esfuerzos.py", title="Distribución de Esfuerzos", icon=":material/layers:"),
+        st.Page("pages/02_bulbos_de_presion.py", title="Superposición Bulbos de Presión", icon=":material/layers:"),
     ],
 })
 
 st.logo(
-    "images/logo_estruktem.png",
-    icon_image="images/icono_estruktem.png",
-    size="large"  # Opciones: "small", "medium" (por defecto), "large"
+    "images/logo.png",
+    size="large",  # Opciones: "small", "medium" (por defecto), "large"
+    icon_image="images/icono.png",
+    icon_size=27,
 )
 
 pg.run()

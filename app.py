@@ -28,15 +28,20 @@ def pagina_inicio():
     st.title("SUITE DE INGENIERÍA GEOTÉCNIA")
     st.caption('Desarrollado por Cristhian Guanoluisa Erazo, Ing., MSc. | v1.0 - 2026')
     #st.subheader("Desarrollado por Cristhian Guanoluisa Erazo, Ing., MSc. | v1.0 - 2026")
-    st.markdown("""
-    Bienvenido a esta colección de herramientas interactivas de libre acceso para el análisis y diseño geotécnico.
+    st.markdown(r"""
+    Bienvenido a esta colección de herramientas interactivas de libre acceso para el estudio de la mecánica de suelos, geotecnia e ingeniería sísmica.
 
     ### Módulos disponibles:
-    * **Bulbos de Presión (Superposición):** Cálculo vectorizado mediante teoría elástica de Boussinesq/Fadum para dos plintos rectangulares.
-
-    ---
-    👈 **Selecciona una herramienta en el menú lateral izquierdo para comenzar.**
+    - **Distribución de Esfuerzos:** Cálculo vectorizado mediante la teoría elástica de Boussinesq–Fadum para una carga uniformemente distribuida en un área rectangular. Incluye visualización sincronizada de corte vertical central ($X\text{–}Z$) y vista en planta ($X\text{–}Y$) a profundidad configurable ($Z$).
+    - **Superposición Bulbos de Presión:** Cálculo vectorizado mediante la teoría elástica de Boussinesq–Fadum para la superposición de dos cargas uniformemente distribuidas en áreas rectangulares, con análisis de interacción en el corte vertical ($X\text{–}Z$) a separación variable ($L$).
     """)
+    
+    st.divider()
+
+    st.info(
+        "**Selecciona una herramienta en el menú lateral izquierdo para comenzar.**",
+        icon=":material/arrow_back:",
+    )
 
 pg = st.navigation({
     "Inicio": [

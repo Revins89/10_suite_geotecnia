@@ -221,7 +221,10 @@ col_izq, col_der = st.columns(2)
 
 # --- GRÁFICO 1 (IZQUIERDA): CORTE VERTICAL X-Z ---
 with col_izq:
-    st.subheader('Corte Vertical (Eje X–X por el centro)')
+    st.markdown(
+                f"<h4 style='font-size: 16px; margin-bottom: 0;'>Fig 1. Corte Vertical (Eje X–X por el centro)</h4>",
+                unsafe_allow_html=True,
+    )
     fig_v = go.Figure()
     fig_v.add_trace(
         go.Contour(
@@ -256,17 +259,17 @@ with col_izq:
         x1=x_lim,
         y0=Z_eval,
         y1=Z_eval,
-        line=dict(color='white', width=2, dash='dash'),
+        line=dict(color='black', width=2.5, dash='solid'), #styles: ['solid', 'dot', 'dash', 'longdash', 'dashdot', 'longdashdot']
     )
     fig_v.add_annotation(
-        x=x_lim * 0.95,
+        x=x_lim * 0.98,
         y=Z_eval,
-        text=f'Z = {Z_eval:.2f} m',
+        text=f' Z = {Z_eval:.2f} m ',
         showarrow=False,
         yshift=10,
         xanchor='right',
-        font=dict(color='white', size=11),
-        bgcolor='rgba(0,0,0,0.55)',
+        font=dict(color='black', size=11),
+        bgcolor='rgba(250,250,250,1)',
     )
 
     fig_v.update_xaxes(
@@ -322,7 +325,10 @@ with col_izq:
 
 # --- GRÁFICO 2 (DERECHA): VISTA EN PLANTA X-Y ---
 with col_der:
-    st.subheader(f'Vista en Planta a Z = {Z_eval:.2f} m')
+    st.markdown(
+                f"<h4 style='font-size: 16px; margin-bottom: 0;'>Fig 2. Vista en Planta a Z = {Z_eval:.2f} m</h4>",
+                unsafe_allow_html=True,
+    )
     fig_p = go.Figure()
     fig_p.add_trace(
         go.Contour(
@@ -358,16 +364,16 @@ with col_der:
         x1=B / 2.0,
         y0=-L / 2.0,
         y1=L / 2.0,
-        line=dict(color='white', width=2, dash='dash'),
+        line=dict(color='black', width=2.5, dash='solid'), #styles: ['solid', 'dot', 'dash', 'longdash', 'dashdot', 'longdashdot']
     )
     fig_p.add_annotation(
         x=0,
-        y=L / 2.0,
-        text=f'Plinto {B:.2f} × {L:.2f} m',
+        y=(L / 2.0),
+        text=f' Plinto {B:.2f} × {L:.2f} m ',
         showarrow=False,
         yshift=10,
-        font=dict(color='white', size=11),
-        bgcolor='rgba(0,0,0,0.55)',
+        font=dict(color='black', size=11),
+        bgcolor='rgba(250,250,250,1)',
     )
 
     fig_p.update_xaxes(

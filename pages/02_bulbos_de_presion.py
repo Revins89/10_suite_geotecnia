@@ -18,8 +18,9 @@ st.caption('Desarrollado por Cristhian Guanoluisa Erazo, Ing., MSc. | v1.0 - 202
 # _________ PANEL LATERAL (ENTRADAS) _________
 st.sidebar.header('Datos de Entrada')
 
-L = st.sidebar.number_input(
-    'Separación entre ejes — L (m)', min_value=0.1, value=3.5, step=0.1, format='%.2f',
+with st.sidebar.expander('Separación entre ejes', expanded=False):
+    L = st.number_input(
+        'L (m)', min_value=0.1, value=3.5, step=0.1, format='%.2f',
     )
 
 with st.sidebar.expander('Plinto 1 (Izquierda)', expanded=False):
@@ -48,7 +49,7 @@ slot_consulta = st.sidebar.container()
 
 with st.sidebar.expander('Opciones de Gráfico', expanded=False):
     esc = st.select_slider(
-        'Resolución de malla (m)', options=[0.01, 0.02, 0.05, 0.1, 0.2], value=0.02
+        'Resolución de cuadrícula (m)', options=[0.01, 0.02, 0.05, 0.1, 0.2], value=0.02
         )
     tick_size = st.slider(
         'Tamaño etiquetas isóbaras', min_value=8, max_value=16, value=12, step=1

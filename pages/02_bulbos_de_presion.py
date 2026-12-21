@@ -10,9 +10,9 @@ import plotly.graph_objects as go
 import streamlit as st
 
 # Configuracion de la pagina
-st.set_page_config(page_title='Bulbos de Presión', layout='wide')
+st.set_page_config(page_title='Superposición de Bulbos', layout='wide')
 
-st.title('SUPERPOSICIÓN BULBOS DE PRESIÓN')
+st.title('SUPERPOSICIÓN DE BULBOS')
 st.caption('Desarrollado por Cristhian Guanoluisa Erazo, Ing., MSc. | v1.0 - 2026')
 
 # _________ PANEL LATERAL (ENTRADAS) _________

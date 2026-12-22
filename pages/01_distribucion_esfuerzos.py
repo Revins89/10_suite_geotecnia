@@ -2,7 +2,7 @@
 #    DISTRIBUCIÓN VERTICAL Y EN PLANTA - UN PLINTO       #
 #                    Date: 19-12-2026                    #
 #     Program author Ing. Cristhian Guanoluisa Erazo     #
-#                      CGE v2.0 2026                     #
+#                      CGE v1.0 2026                     #
 # ====================================================== #
 from timeit import default_timer
 import numpy as np
@@ -18,7 +18,7 @@ st.caption('Desarrollado por Cristhian Guanoluisa Erazo, Ing., MSc. | v1.0 - 202
 # _________ PANEL LATERAL (ENTRADAS) _________
 st.sidebar.header('Datos de Entrada')
 
-with st.sidebar.expander('Plinto (Dimensiones y Carga)', expanded=False):
+with st.sidebar.expander('Geometría y Carga', expanded=False):
     P = st.number_input(
         'Carga P (kN)', min_value=0.0, value=80.0, step=5.0, format='%.1f',
     )
@@ -28,10 +28,11 @@ with st.sidebar.expander('Plinto (Dimensiones y Carga)', expanded=False):
     L = st.number_input(
         'Largo L — eje Y (m)', min_value=0.1, value=2.0, step=0.1, format='%.2f'
     )
-    z_max = round(2 * B + 0.01)
-
+    z_max = st.number_input(
+        'Profundidad máxima (m)', min_value=B, value=3*B, step=0.1, format='%.2f'
+        )
     Z_eval = st.number_input(
-        'Profundidad de análisis Z (m)', min_value=0.1, max_value=float(z_max),
+        'Profundidad de análisis Z (m)', min_value=0.001, max_value=float(z_max),
         value=B, step=0.1, format='%.2f',
     )
 
@@ -59,8 +60,8 @@ q0 = P / (B * L)
 t0 = default_timer()
 
 # Mismo ancho X para ambos gráficos (mirror completo del bulbo)
-x_lim = round(1.5 * B, 2)
-y_lim = round(max(1.5 * L / 2.0, x_lim), 2)
+x_lim = round(1.5 * B, 1)
+y_lim = round(max(1.5 * L / 2.0, x_lim), 1)
 
 x_vec = np.arange(-x_lim, x_lim + esc, esc)
 z_vec = np.arange(0.0, z_max + esc, esc)
@@ -149,7 +150,7 @@ with slot_consulta.container():
 col1, col2, col3, col4 = st.columns(4)
 col1.metric('q₀ (Esfuerzo de contacto)', f'{q0:,.2f} kPa', icon=':material/vertical_align_bottom:', border=True,)
 col2.metric(f'Δσz centro (Z={Z_eval:.2f} m)', f'{ds_centro_z:.3f} kPa', icon=':material/center_focus_strong:', border=True,)
-col3.metric('Puntos evaluados', f'{SV.size + SP.size:,}', icon=':material/lens_blur:', border=True,)
+col3.metric('Nodos evaluados', f'{SV.size + SP.size:,}', icon=':material/lens_blur:', border=True,)
 col4.metric('Tiempo de cálculo', f'{(t1 - t0) * 1000:.1f} ms', icon=':material/acute:', border=True,)
 
 # _________ FUNCIÓN PARA BOTONES DE INTERACCIÓN _________
@@ -369,7 +370,7 @@ with col_der:
     fig_p.add_annotation(
         x=0,
         y=(L / 2.0),
-        text=f' Plinto {B:.2f} × {L:.2f} m ',
+        text=f' {B:.2f} × {L:.2f} m ',
         showarrow=False,
         yshift=10,
         font=dict(color='black', size=11),

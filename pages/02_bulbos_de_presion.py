@@ -2,7 +2,7 @@
 #          SUPERPOSICIÓN ESFUERZOS - DOS PLINTOS         #
 #                    Date: 15-12-2026                    #
 #     Program author Ing. Cristhian Guanoluisa Erazo     #
-#                      CGE v2.0 2026                     #
+#                      CGE v1.0 2026                     #
 # ====================================================== #
 from timeit import default_timer
 import numpy as np
@@ -144,7 +144,7 @@ with slot_consulta.expander('Consulta Puntual (Δσz)', expanded=False):
 col1, col2, col3, col4 = st.columns(4)
 col1.metric('q₁ (Plinto 1)', f'{q1:.2f} kPa',icon=":material/vertical_align_bottom:", border=True)
 col2.metric('q₂ (Plinto 2)', f'{q2:.2f} kPa',icon=":material/vertical_align_bottom:", border=True)
-col3.metric('Nodos analizados', f'{X.size:,}',icon=":material/lens_blur:", border=True)
+col3.metric('Nodos evaluados', f'{X.size:,}',icon=":material/lens_blur:", border=True)
 col4.metric('Tiempo de cálculo', f'{(t1 - t0) * 1000:.1f} ms',icon=":material/acute:", border=True)
 
 # _________ VISUALIZACIÓN INTERACTIVA (PLOTLY) _________

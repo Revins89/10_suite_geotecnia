@@ -314,7 +314,7 @@ with col_izq:
     )
     st.plotly_chart(
         fig_v,
-        use_container_width="stretch",
+        width="stretch",
         config={
             'toImageButtonOptions': {
                 'format': 'png',
@@ -417,7 +417,7 @@ with col_der:
     )
     st.plotly_chart(
         fig_p,
-        use_container_width="stretch",
+        width="stretch",
         config={
             'toImageButtonOptions': {
                 'format': 'png',

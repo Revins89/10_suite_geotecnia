@@ -296,4 +296,4 @@ config = {
     }
 }
 
-st.plotly_chart(fig, use_container_width="stretch", config=config)
+st.plotly_chart(fig, width="stretch", config=config)

@@ -243,7 +243,7 @@ with st.sidebar.expander('1. Geometría del Polígono', expanded=True):
     df_verts = st.data_editor(
         DEFAULT_VERTS,
         num_rows='dynamic',
-        use_container_width="stretch",
+        width="stretch",
         hide_index=False,
     )
 
@@ -367,12 +367,12 @@ with st.expander('Vista Preliminar del Polígono (verifica la forma antes de cal
             showgrid=True, mirror=True, showline=True, linecolor='black', ticks='outside'
         )
         fig_prev.update_layout(height=300, margin=dict(t=20, b=35, l=50, r=20), showlegend=False)
-        st.plotly_chart(fig_prev, use_container_width="stretch")
+        st.plotly_chart(fig_prev, width="stretch")
 
     with col_ctrl:
         st.info('Cuando el contorno y el sentido de los vértices sean correctos, presiona **CALCULAR**.')
         # Botón para confirmar y guardar el cálculo en el estado de sesión
-        if st.button('CALCULAR', type='primary', use_container_width="stretch"):
+        if st.button('CALCULAR', type='primary', width="stretch"):
             st.session_state['calculado_mod3'] = True
 
 
@@ -481,7 +481,7 @@ if st.session_state.get('calculado_mod3', False):
             updatemenus=crear_botones_vista(tick_size),
         )
         st.plotly_chart(
-            fig_v, use_container_width="stretch",
+            fig_v, width="stretch",
             config={'toImageButtonOptions': {'format': 'png', 'filename': f'corte_damy_Z_{Z_eval:.2f}m', 'scale': 2}},
         )
 
@@ -541,6 +541,6 @@ if st.session_state.get('calculado_mod3', False):
             updatemenus=crear_botones_vista(tick_size),
         )
         st.plotly_chart(
-            fig_p, use_container_width="stretch",
+            fig_p, width="stretch",
             config={'toImageButtonOptions': {'format': 'png', 'filename': f'planta_damy_Z_{Z_eval:.2f}m', 'scale': 2}},
         )

@@ -29,7 +29,7 @@ st.markdown(
 def mostrar_detalle_modulo(titulo, imagen, descripcion, ecuacion, estado):
     st.markdown(f"#### {titulo}")
     if imagen:
-        st.image(imagen, use_container_width="stretch")
+        st.image(imagen, width="stretch")
     st.markdown(descripcion)
     if ecuacion:
         st.latex(ecuacion)
@@ -103,7 +103,7 @@ def pagina_inicio():
         with col:
             with st.container(border=True):
                 if mod["imagen"]:
-                    st.image(mod["imagen"], use_container_width="stretch")
+                    st.image(mod["imagen"], width="stretch")
                 else:
                     st.info("Próximamente", icon=":material/construction:")
 
@@ -113,7 +113,7 @@ def pagina_inicio():
                 if st.button(
                     "Ver detalles",
                     key=f"btn_{mod['titulo']}",
-                    use_container_width="stretch",
+                    width="stretch",
                     icon=":material/open_in_new:",
                 ):
                     mostrar_detalle_modulo(

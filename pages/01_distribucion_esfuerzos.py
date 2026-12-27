@@ -13,7 +13,10 @@ import streamlit as st
 st.set_page_config(page_title='Distribución Esfuerzos', layout='wide')
 
 st.title('DISTRIBUCIÓN DE ESFUERZOS')
-st.caption('Desarrollado por Cristhian Guanoluisa Erazo, Ing., MSc. | v1.0 - 2026')
+st.caption(
+    'Integración analítica para áreas regulares:  \n'
+    'Modelo constitutivo: **Boussinesq (1885)**'
+)
 
 # _________ PANEL LATERAL (ENTRADAS) _________
 st.sidebar.header('Datos de Entrada')
@@ -37,7 +40,7 @@ with st.sidebar.expander('Geometría y Carga', expanded=False):
     )
 
 # Espacio reservado para Consulta Puntual (mantiene el orden visual en el sidebar)
-slot_consulta = st.sidebar.empty()
+slot_consulta = st.sidebar.container()
 
 with st.sidebar.expander('Opciones de Gráfico', expanded=False):
     esc = st.select_slider(

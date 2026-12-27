@@ -6,7 +6,6 @@
 #                      CGE v1.0 2026                     #
 # ====================================================== #
 
-# --- IMPORTACIÓN DE LIBRERÍAS ---
 from timeit import default_timer  # Para medir con alta precisión el tiempo de cálculo (ms)
 import numpy as np                # Para cálculo matricial vectorizado (alta velocidad en mallas)
 import pandas as pd               # Para manejar la tabla dinámica de vértices (X, Y)
@@ -15,28 +14,26 @@ import streamlit as st            # Framework de la interfaz web
 
 # --- CONFIGURACIÓN GENERAL DE LA PÁGINA ---
 # Define el título en la pestaña del navegador y usa todo el ancho disponible ('wide')
-st.set_page_config(page_title='Distribución Esfuerzos - Damy', layout='wide')
+st.set_page_config(page_title='Damy & Casales', layout='wide')
 
-# Encabezado principal y firma (mismo formato que Módulos 1 y 2)
-st.title('DISTRIBUCIÓN DE ESFUERZOS — ÁREA IRREGULAR')
-st.caption('Desarrollado por Cristhian Guanoluisa Erazo, Ing., MSc. | Método de Damy y Casales (1985) | v1.0 - 2026')
-
-
+# Encabezado principal
+st.title('DISTRIBUCIÓN DE ESFUERZOS')
+st.caption(
+    'Integración analítica para áreas irregulares: **Damy & Casales (1985)**  \n'
+    'Modelos constitutivos: **Boussinesq (1885)** • **Westergaard (1938)** • **Fröhlich (1934)**'
+)
 # ====================================================== #
 #              FUNCIONES GEOMÉTRICAS Y MOTOR             #
 # ====================================================== #
-
 def calcular_area_y_centroide(verts):
-    """
-    Calcula el área orientada y el centro geométrico (centroide Xc, Yc)
-    de cualquier polígono usando la fórmula del cordón (Shoelace Formula).
-    """
-    x = verts[:, 0]                  # Vector con todas las coordenadas X
-    y = verts[:, 1]                  # Vector con todas las coordenadas Y
-    x_sig = np.roll(x, -1)           # Desplaza X una posición (X_i+1); el último se une con el primero
-    y_sig = np.roll(y, -1)           # Desplaza Y una posición (Y_i+1); el último se une con el primero
+    # Calcula el área orientada y el centro geométrico (centroide Xc, Yc)
+    # de cualquier polígono usando la fórmula del cordón (Shoelace Formula).
+    x = verts[:, 0]                      # Vector con todas las coordenadas X
+    y = verts[:, 1]                      # Vector con todas las coordenadas Y
+    x_sig = np.roll(x, -1)               # Desplaza X una posición (X_i+1); el último se une con el primero
+    y_sig = np.roll(y, -1)               # Desplaza Y una posición (Y_i+1); el último se une con el primero
 
-    cruz = x * y_sig - x_sig * y     # Producto cruz de cada segmento (igual al determinante F respecto al origen)
+    cruz = x * y_sig - x_sig * y         # Producto cruz de cada segmento (igual al determinante F respecto al origen)
     area_orientada = 0.5 * np.sum(cruz)  # Positiva si los vértices están en sentido antihorario
 
     # Evita división por cero si los vértices son colineales (área = 0)
@@ -50,11 +47,9 @@ def calcular_area_y_centroide(verts):
 
 
 def esfuerzo_damy_matriz(X_grid, Y_grid, Z_grid, verts, q, modelo='Boussinesq', mu=0.30):
-    """
-    Implementación vectorizada (NumPy) de las ecuaciones (11), (12), (13) y (14)
-    del paper de Damy y Casales (1985).
-    Acepta tanto escalares (consulta puntual) como matrices 2D completas (mapas de calor).
-    """
+    # Implementación vectorizada (NumPy) de las ecuaciones (11), (12), (13) y (14) del paper de Damy y Casales (1985).
+    # Acepta tanto escalares (consulta puntual) como matrices 2D completas (mapas de calor).
+    
     # Convierte entradas a arreglos float de NumPy (sirve para punto único o malla 2D)
     X_arr = np.asarray(X_grid, dtype=float)
     Y_arr = np.asarray(Y_grid, dtype=float)
@@ -84,11 +79,11 @@ def esfuerzo_damy_matriz(X_grid, Y_grid, Z_grid, verts, q, modelo='Boussinesq', 
         xp2 = x2 - X_arr
         yp2 = y2 - Y_arr
 
-        # Diferencias y longitud L del lado actual
-        dx = xp2 - xp1
-        dy = yp2 - yp1
-        L = np.hypot(dx, dy)             # Equivale a sqrt(dx^2 + dy^2)
-        if L < 1e-12:                    # Si dos vértices consecutivos son idénticos, se omite el lado
+        # Diferencias y longitud L del lado actual (ESCALARES, usando los vértices)
+        dx = x2 - x1
+        dy = y2 - y1
+        L = float(np.hypot(dx, dy))      # Ahora L es un solo número float
+        if L < 1e-12:                    # Ya funciona sin error
             continue
 
         # Doble área orientada F (producto cruz):
@@ -154,12 +149,7 @@ def esfuerzo_damy_matriz(X_grid, Y_grid, Z_grid, verts, q, modelo='Boussinesq', 
 
     return suma_esfuerzos
 
-
 def crear_botones_vista(tick_size):
-    """
-    Crea la barra de botones interactivos debajo de cada gráfico Plotly
-    (mismo estilo y funcionalidad que en el Módulo 2).
-    """
     return [
         dict(
             type='buttons',
@@ -225,57 +215,257 @@ def crear_botones_vista(tick_size):
         )
     ]
 
+# ====================================================== #
+#        1. GEOMETRÍA + VISTA PRELIMINAR (3 COLUMNAS)    #
+# ====================================================== #
+# Valores iniciales de ejemplo (rectángulo 30x50 ejemplo)
+DEFAULT_VERTS = pd.DataFrame(
+    [(0, 0),
+     (10, 0),
+     (10, 3),
+     (7, 3),
+     (7, 10),
+     (10, 10),
+     (10, 13),
+     (0, 13),
+     (0, 10),
+     (3, 10),
+     (3, 3),
+     (0, 3),
+     ],
+    columns=['X (m)', 'Y (m)'],
+    dtype=float,
+)
+
+with st.expander('1. Geometría y Vista Preliminar', expanded=True):
+    
+    st.info("• Ingresa los vértices en **sentido antihorario :material/replay:**.  \n"
+            "• El número de vértices se detecta automáticamente.  \n"
+            "• Cuando el polígono y el sentido de los vértices sean correctos, presiona **CALCULAR**.")
+    
+    # --- BARRA SUPERIOR DE ORIGEN DE DATOS EN 4 COLUMNAS ---
+    c_origen, c_archivo, c_separador, c_xy = st.columns(4)
+
+    # Tabla base por defecto (se usará si está en 'Manual' o mientras no haya archivo válido)
+    df_base = DEFAULT_VERTS.copy()
+    df_raw = None
+    cols = []
+    error_lectura = None
+
+    # COLUMNA 1: Origen datos
+    with c_origen:
+        origen_datos = st.radio(
+            '**Origen de datos:**',
+            ['Manual', 'Archivo'],
+            index=0,
+            #horizontal=True,
+            #label_visibility='collapsed',
+        )
+    modo_archivo = (origen_datos == 'Archivo')    
+
+    # COLUMNA 2: Archivo (bloqueado en manual, visible con archivo)
+    with c_archivo:
+        archivo = st.file_uploader(
+            '**Sube un archivo:**',
+            type=['csv', 'txt'],
+            disabled=not modo_archivo,
+            help='Formatos permitidos **(CSV, TXT)**. Puede tener 2 o más columnas **(ID, X, Y, N, E)**.',
+        )
+    hay_archivo = modo_archivo and (archivo is not None)
+
+    # COLUMNA 3: Encabezados y separador (bloqueado en manual, visible con archivo)
+    with c_separador:
+        encabezado_opcion = st.selectbox(
+            '**1ra fila son títulos:**',
+            ['Sí', 'No'],
+            index=0,
+            disabled=not hay_archivo,
+        )
+        tiene_encabezado = (encabezado_opcion == 'Sí')
+
+        sep_opcion = st.selectbox(
+            '**Separador:**',
+            ['Coma (,)', 'Punto y coma (;)', 'Tabulación'],
+            index=0,
+            disabled=not hay_archivo,
+        )
+
+    sep_map = {'Coma (,)': ',', 'Punto y coma (;)': ';', 'Tabulación': '\t'}
+    header_val = 0 if tiene_encabezado else None
+
+    # Lectura previa del archivo (necesaria para poblar los selectbox de X e Y en la columna 4)
+    if hay_archivo:
+        try:
+            df_raw = pd.read_csv(archivo, sep=sep_map[sep_opcion], header=header_val)
+            if not tiene_encabezado:
+                df_raw.columns = [f'Columna {i+1}' for i in range(len(df_raw.columns))]
+            cols = list(df_raw.columns)
+            if len(cols) < 2:
+                error_lectura = 'El archivo debe tener al menos 2 columnas (X e Y).'
+        except Exception as e:
+            error_lectura = f'No se pudo leer el archivo: {e}'
+
+    # Autodetección de índices X e Y (si no hay archivo válido, usa placeholders)
+    tiene_cols_validas = hay_archivo and (df_raw is not None) and (len(cols) >= 2) and (error_lectura is None)
+
+    if tiene_cols_validas:
+        idx_x = next((i for i, c in enumerate(cols) if 'x' in str(c).lower()), 0)
+        idx_y = next((i for i, c in enumerate(cols) if 'y' in str(c).lower()), 1)
+        if idx_x == idx_y:
+            idx_y = (idx_x + 1) % len(cols)
+        opciones_xy = cols
+    else:
+        opciones_xy = ['—']
+        idx_x, idx_y = 0, 0
+
+    # COLUMNA 4: Seleccion de X e Y (visible siempre, bloqueada si no hay archivo válido)
+    with c_xy:
+        col_x = st.selectbox(
+            '**Columna X:**',
+            opciones_xy,
+            index=idx_x,
+            disabled=not tiene_cols_validas,
+        )
+        col_y = st.selectbox(
+            '**Columna Y:**',
+            opciones_xy,
+            index=idx_y,
+            disabled=not tiene_cols_validas,
+        )
+
+    # Si hubo error de lectura o sentido horario, se muestran debajo de las 4 columnas
+    slot_alertas = st.container()
+    if error_lectura:
+        slot_alertas.error(error_lectura)
+
+    # Si todo es válido, extrae y convierte las columnas X e Y a float para el data_editor
+    if tiene_cols_validas:
+        df_base = pd.DataFrame({
+            'X (m)': pd.to_numeric(df_raw[col_x], errors='coerce'),
+            'Y (m)': pd.to_numeric(df_raw[col_y], errors='coerce'),
+        }).dropna().reset_index(drop=True)
+
+   
+    # --- Distribución en 3 columnas: [Tabla | Gráfico Preview | Botón Calcular] ---
+    col_tabla, col_prev, col_ctrl = st.columns([1.0, 2.0, 0.8])
+    alto_grafico=410
+
+    # --- COLUMNA 1: TABLA DE COORDENADAS ---
+    with col_tabla:
+        
+        # --- COLUMNA 1: TABLA DE COORDENADAS ---        
+        df_verts = st.data_editor(
+            df_base,
+            num_rows='dynamic',
+            height=alto_grafico,
+            width="stretch",
+            hide_index=False,
+            key=f'editor_{origen_datos}',  # Fuerza a refrescar el editor al cambiar entre Manual / CSV
+            column_config={
+                'X (m)': st.column_config.NumberColumn('X (m)', format='%.2f'),
+                'Y (m)': st.column_config.NumberColumn('Y (m)', format='%.2f'),
+            },
+        )
+        
+        # Elimina filas vacías y convierte a arreglo NumPy de tamaño (n, 2)
+        vertices = df_verts.dropna().to_numpy(dtype=float)
+
+        # Validación mínima: se necesitan al menos 3 vértices para formar un polígono
+        if len(vertices) < 3:
+            st.error('Ingresa al menos 3 vértices válidos.')
+            st.stop()
+
+        # Calcula área orientada y centro geométrico (centroide)
+        area_signed, xc, yc = calcular_area_y_centroide(vertices)
+
+        # Solo notifica al usuario debajo del control de error en las 4 columnas de árriba
+        if area_signed < 0:
+            slot_alertas.warning(
+                'Los vértices están en **sentido horario**. '
+                'Verifica el orden en la tabla para trabajar en **sentido antihorario**.'
+            )
+
+    # Límites geométricos del polígono (para márgenes, sidebar y gráficos)
+    x_v, y_v = vertices[:, 0], vertices[:, 1]
+    x_min_p, x_max_p = float(np.min(x_v)), float(np.max(x_v))
+    y_min_p, y_max_p = float(np.min(y_v)), float(np.max(y_v))
+    dim_ref = max(x_max_p - x_min_p, y_max_p - y_min_p, 1.0)
+
+    # Márgenes proporcionales en los 4 lados (semejante a la Fig. 2 del Módulo 1)
+    margen = 0.5 * dim_ref
+    x_lo, x_hi = x_min_p - margen, x_max_p + margen
+    y_lo, y_hi = y_min_p - margen, y_max_p + margen
+
+    # Arreglos cerrados (repiten el primer punto al final) para dibujar el polígono
+    x_poly = np.append(x_v, x_v[0])
+    y_poly = np.append(y_v, y_v[0])
+
+    # --- COLUMNA 2: GRÁFICO PREVIEW ---
+    with col_prev:
+        fig_prev = go.Figure()
+        fig_prev.add_trace(go.Scatter(
+            x=x_poly, y=y_poly,
+            mode='lines+markers+text',
+            fill='toself', #cerramos el poligono
+            fillcolor='rgba(30, 136, 229, 0.15)', #relleno pligono
+            line=dict(color='#1565c0', width=2.5),
+            marker=dict(color='#0d47a1', size=8),
+            text=[f'V{i+1}' for i in range(len(vertices))] + [''], #Al poner '', evitas que Plotly vuelva a dibujar la etiqueta V1 encimada sobre el primer punto.
+            textfont=dict(size=12,color='black',),
+            textposition='top center',
+            hovertemplate='X: %{x:.2f} m<br>Y: %{y:.2f} m<extra></extra>',
+        ))
+        fig_prev.add_trace(go.Scatter(
+            x=[xc], y=[yc],
+            mode='markers',
+            marker=dict(color='#d32f2f', size=10, symbol='circle'),
+            #text=[f'CG ({xc:.2f}, {yc:.2f})'],
+            #textposition='top center',
+            hovertemplate='Xc: %{x:.2f} m<br>Yc: %{y:.2f} m<extra></extra>',
+        ))
+        fig_prev.add_annotation(
+                x=xc, y=yc,
+                text=f' CG ({xc:.2f}, {yc:.2f}) ',
+                showarrow=False,
+                yshift=15,
+                xanchor='center',
+                font=dict(color='black', size=11),
+                bgcolor='rgba(250,250,250,1)',
+        )
+        fig_prev.add_shape(
+            type='line', x0=x_lo, x1=x_hi, y0=yc, y1=yc,
+            line=dict(color='#d32f2f', width=1.5, dash='dash'),
+        )
+        fig_prev.update_xaxes(
+            title=dict(text='X (m)', font=dict(size=12, color='black')),
+            range=[x_lo, x_hi], constrain='domain', showgrid=True, mirror=True,
+            showline=True, linecolor='black', ticks='outside', minor_ticks='outside',
+            tickcolor='black', tickfont=dict(size=12, color='black')
+        )
+        fig_prev.update_yaxes(
+            title=dict(text='Y (m)', font=dict(size=12, color='black')),
+            range=[y_lo, y_hi], constrain='domain', scaleanchor='x', scaleratio=1,
+            showgrid=True, mirror=True, showline=True, linecolor='black', ticks='outside',
+            minor_ticks='outside', tickcolor='black', tickfont=dict(size=12, color='black')
+        )
+        fig_prev.update_layout(height=alto_grafico, margin=dict(t=40, b=0, l=50, r=20), showlegend=False)
+        st.plotly_chart(fig_prev, width="stretch")
+
+    # --- COLUMNA 3: BOTÓN CALCULAR ---
+    with col_ctrl:
+        st.metric('Vértices', f'{len(vertices)}', icon=':material/polyline:', border=True)
+        st.metric('Área', f'{area_signed:,.2f} m²', icon=':material/area_chart:', border=True)
+        st.metric('Centroide', f'({xc:.2f}, {yc:.2f}) m', icon=':material/my_location:', border=True)
+        
+        if st.button('CALCULAR', type='primary', width="stretch", icon=':material/sprint:'):
+            st.session_state['calculado_mod3'] = True
 
 # ====================================================== #
 #              PANEL LATERAL (ENTRADAS)                  #
 # ====================================================== #
 st.sidebar.header('Datos de Entrada')
 
-# Valores iniciales de ejemplo (rectángulo 30x50 de tu Excel, editable libremente)
-DEFAULT_VERTS = pd.DataFrame(
-    [(0.0, 0.0), (30.0, 0.0), (30.0, 50.0), (0.0, 50.0)],
-    columns=['X (m)', 'Y (m)']
-)
-
-with st.sidebar.expander('1. Geometría del Polígono', expanded=True):
-    st.caption('Ingresa los vértices en **sentido antihorario**. El número de vértices se detecta automáticamente.')
-    # Tabla dinámica: el usuario puede editar, añadir (+) o borrar filas libremente
-    df_verts = st.data_editor(
-        DEFAULT_VERTS,
-        num_rows='dynamic',
-        width="stretch",
-        hide_index=False,
-    )
-
-    # Elimina filas vacías y convierte a arreglo NumPy de tamaño (n, 2)
-    vertices = df_verts.dropna().to_numpy(dtype=float)
-
-    # Validación mínima: se necesitan al menos 3 vértices para formar un polígono
-    if len(vertices) < 3:
-        st.error('Ingresa al menos 3 vértices válidos.')
-        st.stop()
-
-    # Calcula área orientada y centro geométrico (centroide)
-    area_signed, xc, yc = calcular_area_y_centroide(vertices)
-
-    # Si el usuario ingresó los puntos en sentido horario (área negativa),
-    # los invierte internamente para que el signo de los esfuerzos sea siempre positivo
-    if area_signed < 0:
-        st.warning('Vértices en sentido horario detectados; se ordenarán internamente en sentido antihorario.')
-        vertices = vertices[::-1]
-        area_signed, xc, yc = calcular_area_y_centroide(vertices)
-
-    # Resumen automático de la geometría validada
-    st.caption(f'**Vértices:** {len(vertices)} | **Área:** {area_signed:,.2f} m²')
-    st.caption(f'**Centroide:** Xc = {xc:.2f} m, Yc = {yc:.2f} m')
-
-# Límites geométricos del polígono (para configurar profundidades y márgenes automáticos)
-x_v, y_v = vertices[:, 0], vertices[:, 1]
-x_min_p, x_max_p = float(np.min(x_v)), float(np.max(x_v))
-y_min_p, y_max_p = float(np.min(y_v)), float(np.max(y_v))
-dim_ref = max(x_max_p - x_min_p, y_max_p - y_min_p, 1.0)
-
-with st.sidebar.expander('2. Carga, Teoría y Profundidad', expanded=True):
+with st.sidebar.expander('2. Generales', expanded=True):
     q0 = st.number_input(
         'Sobrecarga uniforme q₀ (kPa)', min_value=0.0, value=100.0, step=5.0, format='%.2f'
     )
@@ -313,68 +503,6 @@ with st.sidebar.expander('Opciones de Gráfico', expanded=False):
     tick_size = st.slider('Tamaño etiquetas isóbaras', min_value=8, max_value=16, value=12, step=1)
     ejes_size = st.slider('Tamaño etiquetas ejes', min_value=8, max_value=16, value=10, step=1)
     titulos_size = st.slider('Tamaño títulos', min_value=8, max_value=16, value=12, step=1)
-
-
-# ====================================================== #
-#           VISTA PRELIMINAR DEL CONTORNO                #
-# ====================================================== #
-# Márgenes proporcionales en los 4 lados (semejante a la Fig. 2 del Módulo 1)
-margen = 0.5 * dim_ref
-x_lo, x_hi = x_min_p - margen, x_max_p + margen
-y_lo, y_hi = y_min_p - margen, y_max_p + margen
-
-# Arreglos cerrados (repiten el primer punto al final) para dibujar el polígono
-x_poly = np.append(x_v, x_v[0])
-y_poly = np.append(y_v, y_v[0])
-
-with st.expander('Vista Preliminar del Polígono (verifica la forma antes de calcular)', expanded=True):
-    col_prev, col_ctrl = st.columns([3, 1])
-
-    with col_prev:
-        fig_prev = go.Figure()
-        # Contorno sombreado del polígono
-        fig_prev.add_trace(go.Scatter(
-            x=x_poly, y=y_poly,
-            mode='lines+markers+text',
-            fill='toself',
-            fillcolor='rgba(30, 136, 229, 0.15)',
-            line=dict(color='#1565c0', width=2.5),
-            marker=dict(color='#0d47a1', size=8),
-            text=[f'V{i+1}' for i in range(len(vertices))] + [''],
-            textposition='top center',
-            name='Polígono',
-        ))
-        # Punto rojo indicando el centro geométrico (por donde pasará el corte X–Z)
-        fig_prev.add_trace(go.Scatter(
-            x=[xc], y=[yc],
-            mode='markers+text',
-            marker=dict(color='#d32f2f', size=9, symbol='x'),
-            text=[f'  Centroide ({xc:.2f}, {yc:.2f})'],
-            textposition='middle right',
-            name='Centroide',
-        ))
-        # Línea punteada mostrando el eje de corte vertical en Y = Yc
-        fig_prev.add_shape(
-            type='line', x0=x_lo, x1=x_hi, y0=yc, y1=yc,
-            line=dict(color='#d32f2f', width=1.5, dash='dash'),
-        )
-        fig_prev.update_xaxes(
-            title='X (m)', range=[x_lo, x_hi], showgrid=True, mirror=True,
-            showline=True, linecolor='black', ticks='outside'
-        )
-        fig_prev.update_yaxes(
-            title='Y (m)', range=[y_lo, y_hi], scaleanchor='x', scaleratio=1,
-            showgrid=True, mirror=True, showline=True, linecolor='black', ticks='outside'
-        )
-        fig_prev.update_layout(height=300, margin=dict(t=20, b=35, l=50, r=20), showlegend=False)
-        st.plotly_chart(fig_prev, width="stretch")
-
-    with col_ctrl:
-        st.info('Cuando el contorno y el sentido de los vértices sean correctos, presiona **CALCULAR**.')
-        # Botón para confirmar y guardar el cálculo en el estado de sesión
-        if st.button('CALCULAR', type='primary', width="stretch"):
-            st.session_state['calculado_mod3'] = True
-
 
 # ====================================================== #
 #           CÁLCULO MATRICIAL Y RESULTADOS               #
@@ -511,7 +639,7 @@ if st.session_state.get('calculado_mod3', False):
         fig_p.add_trace(go.Scatter(
             x=x_poly, y=y_poly, mode='lines+markers',
             line=dict(color='black', width=2.5),
-            marker=dict(color='black', size=5),
+            marker=dict(color="#ffffff", size=5),
             hoverinfo='skip', name='Polígono',
         ))
         # Línea punteada mostrando por dónde pasa el corte vertical (Y = Yc)
@@ -522,7 +650,7 @@ if st.session_state.get('calculado_mod3', False):
         fig_p.add_annotation(
             x=x_hi * 0.98, y=yc, text=f' Corte Yc = {yc:.2f} m ',
             showarrow=False, yshift=10, xanchor='right',
-            font=dict(color='black', size=10), bgcolor='rgba(250,250,250,0.9)',
+            font=dict(color='black', size=11), bgcolor='rgba(250,250,250,1)',
         )
         fig_p.update_xaxes(
             side='top', title=dict(text='Distancia X (m)', font=dict(size=titulos_size, color='black')),

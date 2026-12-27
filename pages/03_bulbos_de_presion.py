@@ -13,8 +13,10 @@ import streamlit as st
 st.set_page_config(page_title='Superposición de Bulbos', layout='wide')
 
 st.title('SUPERPOSICIÓN DE BULBOS')
-st.caption('Desarrollado por Cristhian Guanoluisa Erazo, Ing., MSc. | v1.0 - 2026')
-
+st.caption(
+    'Integración analítica para áreas regulares:  \n'
+    'Modelo constitutivo: **Boussinesq (1885)**'
+)
 # _________ PANEL LATERAL (ENTRADAS) _________
 st.sidebar.header('Datos de Entrada')
 

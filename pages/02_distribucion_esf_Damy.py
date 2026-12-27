@@ -237,7 +237,7 @@ DEFAULT_VERTS = pd.DataFrame(
     dtype=float,
 )
 
-with st.expander('1. Geometría y Vista Preliminar', expanded=True):
+with st.expander('Geometría y Vista Preliminar', expanded=True):
     
     st.info("• Ingresa los vértices en **sentido antihorario :material/replay:**.  \n"
             "• El número de vértices se detecta automáticamente.  \n"
@@ -465,7 +465,7 @@ with st.expander('1. Geometría y Vista Preliminar', expanded=True):
 # ====================================================== #
 st.sidebar.header('Datos de Entrada')
 
-with st.sidebar.expander('2. Generales', expanded=True):
+with st.sidebar.expander('Generales', expanded=False):
     q0 = st.number_input(
         'Sobrecarga uniforme q₀ (kPa)', min_value=0.0, value=100.0, step=5.0, format='%.2f'
     )

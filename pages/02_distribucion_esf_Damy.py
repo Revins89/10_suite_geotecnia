@@ -497,7 +497,7 @@ slot_consulta = st.sidebar.container()
 
 with st.sidebar.expander('Opciones de Gráfico', expanded=False):
     esc = st.select_slider(
-        'Resolución de malla (nodos por eje)',
+        'Resolución de cuadrícula (m)',
         options=[0.05, 0.10, 0.20, 0.25, 0.50, 1.00], value=0.10,
     )
     tick_size = st.slider('Tamaño etiquetas isóbaras', min_value=8, max_value=16, value=12, step=1)

@@ -61,7 +61,7 @@ def pagina_inicio():
         },
         {
             "titulo": "Distribución de Esfuerzos – Sección Irregular",
-            "resumen": "Área irregular individual (X–Z) y (X–Y).",
+            "resumen": "Área irregular individual (X–Z y X–Y).",
             "imagen": "images/preview_mod2.png",  # <-- Aquí Preview
             "descripcion": (
                 r"Integración analítica exacta para áreas poligonales irregulares mediante "

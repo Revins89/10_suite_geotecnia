@@ -489,16 +489,16 @@ with st.sidebar.expander('Generales', expanded=False):
     )
     Z_eval = st.number_input(
         'Profundidad de planta Z (m)',
-        min_value=0.0, max_value=float(z_max), value=round(min(0.1 * dim_ref, z_max), 2), step=0.5, format='%.2f'
+        min_value=0.0, max_value=float(z_max), value=round(min(0.1 * dim_ref, z_max), 2), step=0.1, format='%.2f'
     )
 
 # Contenedor reservado para mantener la Consulta Puntual arriba de "Opciones de Gráfico"
 slot_consulta = st.sidebar.container()
 
 with st.sidebar.expander('Opciones de Gráfico', expanded=False):
-    n_grid = st.select_slider(
+    esc = st.select_slider(
         'Resolución de malla (nodos por eje)',
-        options=[80, 120, 160, 200, 250], value=160
+        options=[0.05, 0.10, 0.20, 0.25, 0.50, 1.00], value=0.10,
     )
     tick_size = st.slider('Tamaño etiquetas isóbaras', min_value=8, max_value=16, value=12, step=1)
     ejes_size = st.slider('Tamaño etiquetas ejes', min_value=8, max_value=16, value=10, step=1)
@@ -511,10 +511,17 @@ with st.sidebar.expander('Opciones de Gráfico', expanded=False):
 if st.session_state.get('calculado_mod3', False):
     t0 = default_timer()  # Inicio del cronómetro
 
-    # Vectores unidimensionales de coordenadas
-    x_vec = np.linspace(x_lo, x_hi, n_grid)
-    y_vec = np.linspace(y_lo, y_hi, n_grid)
-    z_vec = np.linspace(0.0, z_max, n_grid)
+    # Redondea los límites al múltiplo exacto de 'esc'
+    x_lo_g = np.floor(x_lo / esc) * esc
+    x_hi_g = np.ceil(x_hi / esc) * esc
+    y_lo_g = np.floor(y_lo / esc) * esc
+    y_hi_g = np.ceil(y_hi / esc) * esc
+    z_max_g = np.ceil(z_max / esc) * esc
+
+    # Vectores unidimensionales con paso exacto 'esc'
+    x_vec = np.round(np.arange(x_lo_g, x_hi_g + 0.5 * esc, esc), 6)
+    y_vec = np.round(np.arange(y_lo_g, y_hi_g + 0.5 * esc, esc), 6)
+    z_vec = np.round(np.arange(0.0, z_max_g + 0.5 * esc, esc), 6)
 
     # Cuadrícula 1: Corte Vertical (X, Z) pasando exactamente por Y = yc (centroide)
     Xv, Zv = np.meshgrid(x_vec, z_vec)
@@ -535,11 +542,11 @@ if st.session_state.get('calculado_mod3', False):
     with slot_consulta.expander('Consulta Puntual (Δσz)', expanded=False):
         x_pt = st.number_input(
             'Coordenada X (m)', min_value=float(x_lo), max_value=float(x_hi),
-            value=float(round(xc, 2)), step=0.5, format='%.2f'
+            value=float(round(xc, 2)), step=float(esc), format='%.2f'
         )
         y_pt = st.number_input(
             'Coordenada Y (m)', min_value=float(y_lo), max_value=float(y_hi),
-            value=float(round(yc, 2)), step=0.5, format='%.2f'
+            value=float(round(yc, 2)), step=float(esc), format='%.2f'
         )
         ds_pt = float(esfuerzo_damy_matriz(x_pt, y_pt, Z_eval, vertices, q0, teoria, mu))
         st.metric(
@@ -584,7 +591,7 @@ if st.session_state.get('calculado_mod3', False):
         # Línea horizontal marcando la profundidad Z de análisis
         fig_v.add_shape(
             type='line', x0=x_lo, x1=x_hi, y0=Z_eval, y1=Z_eval,
-            line=dict(color='black', width=2.5, dash='solid'),
+            line=dict(color='white', width=2.5, dash='solid'),
         )
         fig_v.add_annotation(
             x=x_hi * 0.98, y=Z_eval, text=f' Z = {Z_eval:.2f} m ',
@@ -645,7 +652,7 @@ if st.session_state.get('calculado_mod3', False):
         # Línea punteada mostrando por dónde pasa el corte vertical (Y = Yc)
         fig_p.add_shape(
             type='line', x0=x_lo, x1=x_hi, y0=yc, y1=yc,
-            line=dict(color='black', width=1.8, dash='dash'),
+            line=dict(color='white', width=2.5, dash='solid'),
         )
         fig_p.add_annotation(
             x=x_hi * 0.98, y=yc, text=f' Corte Yc = {yc:.2f} m ',

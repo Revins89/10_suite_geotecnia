@@ -36,7 +36,7 @@ with st.sidebar.expander('Geometría y Carga', expanded=False):
         )
     Z_eval = st.number_input(
         'Profundidad de análisis Z (m)', min_value=0.001, max_value=float(z_max),
-        value=B, step=0.1, format='%.2f',
+        value=B/2, step=0.1, format='%.2f',
     )
 
 # Espacio reservado para Consulta Puntual (mantiene el orden visual en el sidebar)
@@ -263,7 +263,7 @@ with col_izq:
         x1=x_lim,
         y0=Z_eval,
         y1=Z_eval,
-        line=dict(color='black', width=2.5, dash='solid'), #styles: ['solid', 'dot', 'dash', 'longdash', 'dashdot', 'longdashdot']
+        line=dict(color='white', width=2.5, dash='solid'), #styles: ['solid', 'dot', 'dash', 'longdash', 'dashdot', 'longdashdot']
     )
     fig_v.add_annotation(
         x=x_lim * 0.98,
@@ -330,8 +330,8 @@ with col_izq:
 # --- GRÁFICO 2 (DERECHA): VISTA EN PLANTA X-Y ---
 with col_der:
     st.markdown(
-                f"<h4 style='font-size: 16px; margin-bottom: 0;'>Fig 2. Vista en Planta a Z = {Z_eval:.2f} m</h4>",
-                unsafe_allow_html=True,
+        f"<h4 style='font-size: 16px; margin-bottom: 0;'>Fig 2. Vista en Planta a Z = {Z_eval:.2f} m</h4>",
+        unsafe_allow_html=True,
     )
     fig_p = go.Figure()
     fig_p.add_trace(
@@ -361,15 +361,20 @@ with col_der:
         )
     )
 
-    # Shape punteado marcando la proyección física B x L del plinto
-    fig_p.add_shape(
-        type='rect',
-        x0=-B / 2.0,
-        x1=B / 2.0,
-        y0=-L / 2.0,
-        y1=L / 2.0,
-        line=dict(color='black', width=2.5, dash='solid'), #styles: ['solid', 'dot', 'dash', 'longdash', 'dashdot', 'longdashdot']
+    # Coordenadas de los 4 vértices del rectángulo (repitiendo el primero para cerrar)
+    x_poly = [-B / 2.0, B / 2.0, B / 2.0, -B / 2.0, -B / 2.0]
+    y_poly = [-L / 2.0, -L / 2.0, L / 2.0, L / 2.0, -L / 2.0]
+
+    # Dibuja el contorno exacto del plinto sobre el mapa de calor
+    fig_p.add_trace(
+        go.Scatter(
+            x=x_poly, y=y_poly, mode='lines+markers',
+            line=dict(color='black', width=2.5),
+            marker=dict(color='#ffffff', size=5),
+            hoverinfo='skip', name='Plinto B×L',
+        )
     )
+
     fig_p.add_annotation(
         x=0,
         y=(L / 2.0),

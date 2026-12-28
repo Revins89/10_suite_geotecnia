@@ -2,7 +2,7 @@ import streamlit as st
 
 # <st.set_page_config> Siempre es el primer comando a usar en Streamlit 
 st.set_page_config(
-    page_title='CGE | Suite',
+    page_title='CGE-Suite',
     page_icon='📐',
     layout='wide',
 )
@@ -36,7 +36,7 @@ def mostrar_detalle_modulo(titulo, imagen, descripcion, ecuacion, estado):
     st.caption(f"Estado: **{estado}**")
     
 def pagina_inicio():
-    st.title("SUITE DE INGENIERÍA GEOTÉCNICA")
+    st.title("SUITE DE INGENIERÍA")
     st.caption('Desarrollado por Cristhian Guanoluisa Erazo, Ing., MSc. | v2026')
     st.markdown(
         "Bienvenido a esta colección de herramientas interactivas de libre acceso para el estudio de la mecánica de suelos, geotecnia e ingeniería sísmica."
@@ -192,6 +192,7 @@ def pagina_inicio():
         icon=":material/arrow_back:",
     )
 
+#___PENEL NAVEGACION___
 pg = st.navigation({
     "Inicio": [
         st.Page(pagina_inicio, title="Bienvenida", icon=":material/home:", default=True),
@@ -200,6 +201,9 @@ pg = st.navigation({
         st.Page("pages/01_distribucion_esfuerzos.py", title="Sección Regular (Boussinesq)", icon=":material/layers:"),
         st.Page("pages/02_distribucion_esf_Damy.py", title="Sección Irregular (Damy & Casales)", icon=":material/layers:"),
         st.Page("pages/03_bulbos_de_presion.py", title="Superposición Bulbos (Boussinesq)", icon=":material/layers:"),        
+    ],
+    "Ayuda": [
+        st.Page("pages/99_centro_ayuda.py", title="Centro de Ayuda", icon=":material/help:"),
     ],
 })
 

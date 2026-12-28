@@ -1,3 +1,4 @@
+# © 2026 Cristhian Guanoluisa Erazo — CGE-Suite. Todos los derechos reservados.
 import streamlit as st
 
 # <st.set_page_config> Siempre es el primer comando a usar en Streamlit 

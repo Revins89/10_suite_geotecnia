@@ -1,3 +1,4 @@
+# © 2026 Cristhian Guanoluisa Erazo — CGE-Suite. Todos los derechos reservados.
 # ====================================================== #
 #   DISTRIBUCIÓN VERTICAL Y EN PLANTA - ÁREA IRREGULAR   #
 #               MÉTODO DE DAMY Y CASALES                 #

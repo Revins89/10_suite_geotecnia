@@ -1,3 +1,4 @@
+# © 2026 Cristhian Guanoluisa Erazo — CGE-Suite. Todos los derechos reservados.
 # ====================================================== #
 #    DISTRIBUCIÓN VERTICAL Y EN PLANTA - UN PLINTO       #
 #                    Date: 19-12-2026                    #

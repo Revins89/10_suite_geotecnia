@@ -1,3 +1,4 @@
+# © 2026 Cristhian Guanoluisa Erazo — CGE-Suite. Todos los derechos reservados.
 import streamlit as st
 import streamlit.components.v1 as components
 

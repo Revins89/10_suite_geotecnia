@@ -1,3 +1,4 @@
+# © 2026 Cristhian Guanoluisa Erazo — CGE-Suite. Todos los derechos reservados.
 # ====================================================== #
 #          SUPERPOSICIÓN ESFUERZOS - DOS PLINTOS         #
 #                    Date: 15-12-2026                    #

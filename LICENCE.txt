@@ -1,0 +1,15 @@
+Copyright (c) 2026 Cristhian Guanoluisa Erazo — CGE-Suite
+Todos los derechos reservados.
+
+El código fuente, las rutinas de cálculo, la estructura y los recursos visuales
+contenidos en este repositorio son propiedad intelectual de Cristhian Guanoluisa Erazo.
+
+Se prohíbe expresamente la copia, reproducción, modificación, distribución,
+publicación, sublicencia o uso comercial total o parcial de este software sin
+autorización previa y por escrito del titular de los derechos de autor.
+
+La aplicación web pública de CGE-Suite se pone a disposición únicamente para
+fines académicos y educativos de consulta. El software se proporciona "tal cual",
+sin garantías de ningún tipo, expresas o implícitas. El autor no asume
+responsabilidad por errores, omisiones ni daños derivados del uso de los
+resultados en proyectos reales de ingeniería.

@@ -157,101 +157,74 @@ col2.metric(f'Δσz centro (Z={Z_eval:.2f} m)', f'{ds_centro_z:.3f} kPa', icon='
 col3.metric('Nodos evaluados', f'{SV.size + SP.size:,}', icon=':material/lens_blur:', border=True,)
 col4.metric('Tiempo de cálculo', f'{(t1 - t0) * 1000:.1f} ms', icon=':material/acute:', border=True,)
 
-# _________ FUNCIÓN PARA BOTONES DE INTERACCIÓN _________
-def crear_botones_vista():
-    return [
-        dict(
-            type='buttons',
-            direction='right',
-            x=0.5,
-            xanchor='center',
-            y=-0.12,
-            showactive=True,
-            active=0,
-            bgcolor='#b0c4de',
-            borderwidth=1,
-            font=dict(color='black', size=11),
-            buttons=[
-                dict(
-                    label='Mapa + Isóbaras',
-                    method='restyle',
-                    args=[
-                        {
-                            'contours': {
-                                'coloring': 'heatmap',
-                                'showlines': True,
-                                'showlabels': True,
-                                'labelfont': {'size': tick_size, 'color': 'white'},
-                            },
-                            'line.width': 1,
-                        }
-                    ],
-                ),
-                dict(
-                    label='Mapa',
-                    method='restyle',
-                    args=[
-                        {
-                            'contours': {
-                                'coloring': 'heatmap',
-                                'showlines': False,
-                                'showlabels': False,
-                            },
-                            'line.width': 0,
-                        }
-                    ],
-                ),
-                dict(
-                    label='Isóbaras',
-                    method='restyle',
-                    args=[
-                        {
-                            'contours': {
-                                'coloring': 'lines',
-                                'showlines': True,
-                                'showlabels': True,
-                                'labelfont': {'size': tick_size, 'color': 'black'},
-                            },
-                            'line.width': 1,
-                        }
-                    ],
-                ),
-            ],
-        )
-    ]
-
-
 # _________ VISUALIZACIÓN EN DOS COLUMNAS _________
 col_izq, col_der = st.columns(2)
 
 # --- GRÁFICO 1 (IZQUIERDA): CORTE VERTICAL X-Z ---
 with col_izq:
     st.markdown(
-                f"<h4 style='font-size: 16px; margin-bottom: 0;'>Fig 1. Corte Vertical (Eje X–X por el centro)</h4>",
-                unsafe_allow_html=True,
+        "<h4 style='font-size: 16px; margin-bottom: 0;'>Fig 1. Corte Vertical (Eje X–X por el centro)</h4>",
+        unsafe_allow_html=True,
     )
+    with st.container(horizontal=True, vertical_alignment="center", gap="small"):
+        paleta_v = st.selectbox(
+            "Paleta Fig 1",
+            options=["Jet", "Turbo", "Viridis", "Plasma", "Ninguno"],
+            index=0,
+            label_visibility="collapsed",
+            key="paleta_fig1",
+            width=110,
+        )
+        ver_isob_v = st.toggle("Isóbaras", value=True, key="isob_fig1")
+        ver_labels_v = st.toggle(
+            "Etiquetas",
+            value=True,
+            disabled=not ver_isob_v,
+            key="labels_fig1",
+        )
+
+    colorscale_v = "Jet" if paleta_v == "Ninguno" else paleta_v
+    if paleta_v != "Ninguno" and ver_isob_v:
+        contours_v = dict(
+            coloring="heatmap",
+            showlines=True,
+            showlabels=ver_labels_v,
+            labelfont=dict(size=tick_size, color="white"),
+        )
+        lw_v = 1
+    elif paleta_v != "Ninguno" and not ver_isob_v:
+        contours_v = dict(coloring="heatmap", showlines=False, showlabels=False)
+        lw_v = 0
+    elif paleta_v == "Ninguno" and ver_isob_v:
+        contours_v = dict(
+            coloring="lines",
+            showlines=True,
+            showlabels=ver_labels_v,
+            labelfont=dict(size=tick_size, color="black"),
+        )
+        lw_v = 1
+    else:
+        contours_v = dict(coloring="none", showlines=False, showlabels=False)
+        lw_v = 0
+
     fig_v = go.Figure()
     fig_v.add_trace(
         go.Contour(
             z=SV,
             x=x_vec,
             y=z_vec,
-            colorscale='Jet',
+            colorscale=colorscale_v,
             zmin=0,
             zmax=q0,
             colorbar=dict(
                 title=dict(
-                    text='Δσz<br>(kPa)', font=dict(size=titulos_size, color='black')),
+                    text='Δσz<br>(kPa)', font=dict(size=titulos_size, color='black')
+                ),
                 tickfont=dict(size=ejes_size, color='black'),
                 ticks='outside',
             ),
-            contours=dict(
-                coloring='heatmap',
-                showlines=True,
-                showlabels=True,
-                labelfont=dict(size=tick_size, color='white'),
-            ),
-            line=dict(color='rgba(255,255,255,1)', width=1),
+            contours=contours_v,
+            line=dict(color='rgba(255,255,255,1)', width=lw_v),
             hovertemplate='Dist. X : %{x:.2f} m<br>Prof. Z : %{y:.2f} m<br>Δσz : %{z:.3f} kPa<extra></extra>',
             name='Corte Vertical',
         )
@@ -264,7 +237,7 @@ with col_izq:
         x1=x_lim,
         y0=Z_eval,
         y1=Z_eval,
-        line=dict(color='white', width=2.5, dash='solid'), #styles: ['solid', 'dot', 'dash', 'longdash', 'dashdot', 'longdashdot']
+        line=dict(color='white' if paleta_v != "Ninguno" else 'black', width=2.5, dash='solid'),
     )
     fig_v.add_annotation(
         x=x_lim * 0.98,
@@ -292,6 +265,8 @@ with col_izq:
         linewidth=1.0,
         linecolor='black',
         mirror=True,
+        showgrid=(paleta_v == "Ninguno"),
+        gridcolor='lightgray',
     )
     fig_v.update_yaxes(
         title=dict(text='Profundidad Z (m)', font=dict(size=titulos_size, color='black')),
@@ -309,12 +284,13 @@ with col_izq:
         linewidth=1.0,
         linecolor='black',
         mirror=True,
+        showgrid=(paleta_v == "Ninguno"),
+        gridcolor='lightgray',
     )
     fig_v.update_layout(
         showlegend=False,
         height=560,
-        margin=dict(t=55, b=80, l=60, r=20),
-        updatemenus=crear_botones_vista(),
+        margin=dict(t=55, b=40, l=60, r=20),
     )
     st.plotly_chart(
         fig_v,
@@ -334,13 +310,55 @@ with col_der:
         f"<h4 style='font-size: 16px; margin-bottom: 0;'>Fig 2. Vista en Planta a Z = {Z_eval:.2f} m</h4>",
         unsafe_allow_html=True,
     )
+    with st.container(horizontal=True, vertical_alignment="center", gap="small"):
+        paleta_p = st.selectbox(
+            "Paleta Fig 2",
+            options=["Jet", "Turbo", "Viridis", "Plasma", "Ninguno"],
+            index=0,
+            label_visibility="collapsed",
+            key="paleta_fig2",
+            width=110,  # ancho fijo en píxeles
+        )
+        ver_isob_p = st.toggle("Isóbaras", value=True, key="isob_fig2")
+        ver_labels_p = st.toggle(
+            "Etiquetas",
+            value=True,
+            disabled=not ver_isob_p,
+            key="labels_fig2",
+        )
+        mostrar_seccion = st.toggle("Sección B×L", value=True, key="toggle_seccion_fig2")
+
+    colorscale_p = "Jet" if paleta_p == "Ninguno" else paleta_p
+    if paleta_p != "Ninguno" and ver_isob_p:
+        contours_p = dict(
+            coloring="heatmap",
+            showlines=True,
+            showlabels=ver_labels_p,
+            labelfont=dict(size=tick_size, color="white"),
+        )
+        lw_p = 1
+    elif paleta_p != "Ninguno" and not ver_isob_p:
+        contours_p = dict(coloring="heatmap", showlines=False, showlabels=False)
+        lw_p = 0
+    elif paleta_p == "Ninguno" and ver_isob_p:
+        contours_p = dict(
+            coloring="lines",
+            showlines=True,
+            showlabels=ver_labels_p,
+            labelfont=dict(size=tick_size, color="black"),
+        )
+        lw_p = 1
+    else:
+        contours_p = dict(coloring="none", showlines=False, showlabels=False)
+        lw_p = 0
+
     fig_p = go.Figure()
     fig_p.add_trace(
         go.Contour(
             z=SP,
             x=x_vec,
             y=y_vec,
-            colorscale='Jet',
+            colorscale=colorscale_p,
             zmin=0,
             zmax=q0,
             colorbar=dict(
@@ -350,41 +368,34 @@ with col_der:
                 tickfont=dict(size=ejes_size, color='black'),
                 ticks='outside',
             ),
-            contours=dict(
-                coloring='heatmap',
-                showlines=True,
-                showlabels=True,
-                labelfont=dict(size=tick_size, color='white'),
-            ),
-            line=dict(color='rgba(255,255,255,1)', width=1),
+            contours=contours_p,
+            line=dict(color='rgba(255,255,255,1)', width=lw_p),
             hovertemplate='Dist. X: %{x:.2f} m<br>Dist. Y: %{y:.2f} m<br>Δσz : %{z:.3f} kPa<extra></extra>',
             name='Vista en Planta',
         )
     )
 
-    # Coordenadas de los 4 vértices del rectángulo (repitiendo el primero para cerrar)
-    x_poly = [-B / 2.0, B / 2.0, B / 2.0, -B / 2.0, -B / 2.0]
-    y_poly = [-L / 2.0, -L / 2.0, L / 2.0, L / 2.0, -L / 2.0]
-
-    # Dibuja el contorno exacto del plinto sobre el mapa de calor
-    fig_p.add_trace(
-        go.Scatter(
-            x=x_poly, y=y_poly, mode='lines+markers',
-            line=dict(color='black', width=2.5),
-            marker=dict(color='#ffffff', size=5),
-            hoverinfo='skip', name='Plinto B×L',
+    # Dibuja el contorno exacto del plinto y su etiqueta solo si el toggle está activo
+    if mostrar_seccion:
+        x_poly = [-B / 2.0, B / 2.0, B / 2.0, -B / 2.0, -B / 2.0]
+        y_poly = [-L / 2.0, -L / 2.0, L / 2.0, L / 2.0, -L / 2.0]
+        fig_p.add_trace(
+            go.Scatter(
+                x=x_poly, y=y_poly, mode='lines+markers',
+                line=dict(color='black', width=2.5),
+                marker=dict(color='#ffffff', size=5),
+                hoverinfo='skip', name='Plinto B×L',
+            )
         )
-    )
-
-    fig_p.add_annotation(
-        x=0,
-        y=(L / 2.0),
-        text=f' {B:.2f} × {L:.2f} m ',
-        showarrow=False,
-        yshift=10,
-        font=dict(color='black', size=11),
-        bgcolor='rgba(250,250,250,1)',
-    )
+        fig_p.add_annotation(
+            x=0,
+            y=(L / 2.0),
+            text=f' {B:.2f} × {L:.2f} m ',
+            showarrow=False,
+            yshift=10,
+            font=dict(color='black', size=11),
+            bgcolor='rgba(250,250,250,1)',
+        )
 
     fig_p.update_xaxes(
         side='top',
@@ -401,6 +412,8 @@ with col_der:
         linewidth=1.0,
         linecolor='black',
         mirror=True,
+        showgrid=(paleta_p == "Ninguno"),
+        gridcolor='lightgray',
     )
     fig_p.update_yaxes(
         title=dict(text='Distancia Y (m)', font=dict(size=titulos_size, color='black')),
@@ -417,12 +430,13 @@ with col_der:
         linewidth=1.0,
         linecolor='black',
         mirror=True,
+        showgrid=(paleta_p == "Ninguno"),
+        gridcolor='lightgray',
     )
     fig_p.update_layout(
         showlegend=False,
         height=560,
-        margin=dict(t=55, b=80, l=60, r=20),
-        updatemenus=crear_botones_vista(),
+        margin=dict(t=55, b=40, l=60, r=20),
     )
     st.plotly_chart(
         fig_p,

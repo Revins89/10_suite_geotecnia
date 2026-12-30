@@ -150,71 +150,8 @@ def esfuerzo_damy_matriz(X_grid, Y_grid, Z_grid, verts, q, modelo='Boussinesq', 
 
     return suma_esfuerzos
 
-def crear_botones_vista(tick_size):
-    return [
-        dict(
-            type='buttons',
-            direction='right',
-            x=0.5,
-            xanchor='center',
-            y=-0.12,
-            showactive=True,
-            active=0,
-            bgcolor='#b0c4de',
-            borderwidth=1,
-            font=dict(color='black', size=11),
-            buttons=[
-                dict(
-                    label='Mapa + Isóbaras',
-                    method='restyle',
-                    args=[{
-                        'contours': {
-                            'coloring': 'heatmap',
-                            'showlines': True,
-                            'showlabels': True,
-                            'labelfont': {'size': tick_size, 'color': 'white'},
-                        },
-                        'line.width': 1,
-                    }],
-                ),
-                dict(
-                    label='Mapa de Calor',
-                    method='restyle',
-                    args=[{
-                        'contours': {
-                            'coloring': 'heatmap',
-                            'showlines': False,
-                            'showlabels': False,
-                        },
-                        'line.width': 0,
-                    }],
-                ),
-                dict(
-                    label='Isóbaras',
-                    method='restyle',
-                    args=[{
-                        'contours': {
-                            'coloring': 'lines',
-                            'showlines': True,
-                            'showlabels': True,
-                            'labelfont': {'size': tick_size, 'color': 'black'},
-                        },
-                        'line.width': 1,
-                    }],
-                ),
-                dict(
-                    label='Mostrar Valores',
-                    method='restyle',
-                    args=[{'contours.showlabels': True, 'contours.labelfont.size': tick_size}],
-                ),
-                dict(
-                    label='Ocultar Valores',
-                    method='restyle',
-                    args=[{'contours.showlabels': False}],
-                ),
-            ],
-        )
-    ]
+def resetear_calculo():
+    st.session_state['calculado_mod3'] = False
 
 # ====================================================== #
 #        1. GEOMETRÍA + VISTA PRELIMINAR (3 COLUMNAS)    #
@@ -259,6 +196,7 @@ with st.expander('Geometría y Vista Preliminar', expanded=True):
             '**Origen de datos:**',
             ['Manual', 'Archivo'],
             index=0,
+            on_change=resetear_calculo,
             #horizontal=True,
             #label_visibility='collapsed',
         )
@@ -270,6 +208,7 @@ with st.expander('Geometría y Vista Preliminar', expanded=True):
             '**Sube un archivo:**',
             type=['csv', 'txt'],
             disabled=not modo_archivo,
+            on_change=resetear_calculo,
             help='Formatos permitidos **(CSV, TXT)**. Puede tener 2 o más columnas **(ID, X, Y, N, E)**.',
         )
     hay_archivo = modo_archivo and (archivo is not None)
@@ -281,6 +220,7 @@ with st.expander('Geometría y Vista Preliminar', expanded=True):
             ['Sí', 'No'],
             index=0,
             disabled=not hay_archivo,
+            on_change=resetear_calculo,
         )
         tiene_encabezado = (encabezado_opcion == 'Sí')
 
@@ -289,6 +229,7 @@ with st.expander('Geometría y Vista Preliminar', expanded=True):
             ['Coma (,)', 'Punto y coma (;)', 'Tabulación'],
             index=0,
             disabled=not hay_archivo,
+            on_change=resetear_calculo,
         )
 
     sep_map = {'Coma (,)': ',', 'Punto y coma (;)': ';', 'Tabulación': '\t'}
@@ -326,12 +267,14 @@ with st.expander('Geometría y Vista Preliminar', expanded=True):
             opciones_xy,
             index=idx_x,
             disabled=not tiene_cols_validas,
+            on_change=resetear_calculo,
         )
         col_y = st.selectbox(
             '**Columna Y:**',
             opciones_xy,
             index=idx_y,
             disabled=not tiene_cols_validas,
+            on_change=resetear_calculo,
         )
 
     # Si hubo error de lectura o sentido horario, se muestran debajo de las 4 columnas
@@ -355,13 +298,17 @@ with st.expander('Geometría y Vista Preliminar', expanded=True):
     with col_tabla:
         
         # --- COLUMNA 1: TABLA DE COORDENADAS ---        
+        nombre_arc = archivo.name if hay_archivo else 'none'
+        key_editor = f'editor_{origen_datos}_{nombre_arc}_{tiene_encabezado}_{sep_opcion}_{col_x}_{col_y}'
+
         df_verts = st.data_editor(
             df_base,
             num_rows='dynamic',
             height=alto_grafico,
             width="stretch",
             hide_index=False,
-            key=f'editor_{origen_datos}',  # Fuerza a refrescar el editor al cambiar entre Manual / CSV
+            key=key_editor,
+            on_change=resetear_calculo,
             column_config={
                 'X (m)': st.column_config.NumberColumn('X (m)', format='%.2f'),
                 'Y (m)': st.column_config.NumberColumn('Y (m)', format='%.2f'),
@@ -573,26 +520,65 @@ if st.session_state.get('calculado_mod3', False):
             f"<h4 style='font-size: 16px; margin-bottom: 0;'>Fig 1. Corte Vertical (Eje X–X por centroide Yc = {yc:.2f} m) — {teoria}</h4>",
             unsafe_allow_html=True,
         )
+
+        with st.container(horizontal=True, vertical_alignment="center", gap="small"):
+            paleta_v = st.selectbox(
+                "Paleta Fig 1",
+                options=["Jet", "Turbo", "Viridis", "Plasma", "Ninguno"],
+                index=0,
+                label_visibility="collapsed",
+                key="paleta_damy_fig1",
+                width=110,
+            )
+            ver_isob_v = st.toggle("Isóbaras", value=True, key="isob_damy_fig1")
+            ver_labels_v = st.toggle(
+                "Etiquetas",
+                value=True,
+                disabled=not ver_isob_v,
+                key="labels_damy_fig1",
+            )
+
+        colorscale_v = "Jet" if paleta_v == "Ninguno" else paleta_v
+        if paleta_v != "Ninguno" and ver_isob_v:
+            contours_v = dict(
+                coloring="heatmap",
+                showlines=True,
+                showlabels=ver_labels_v,
+                labelfont=dict(size=tick_size, color="white"),
+            )
+            lw_v = 1
+        elif paleta_v != "Ninguno" and not ver_isob_v:
+            contours_v = dict(coloring="heatmap", showlines=False, showlabels=False)
+            lw_v = 0
+        elif paleta_v == "Ninguno" and ver_isob_v:
+            contours_v = dict(
+                coloring="lines",
+                showlines=True,
+                showlabels=ver_labels_v,
+                labelfont=dict(size=tick_size, color="black"),
+            )
+            lw_v = 1
+        else:
+            contours_v = dict(coloring="none", showlines=False, showlabels=False)
+            lw_v = 0
+
         fig_v = go.Figure()
         fig_v.add_trace(go.Contour(
             z=SV, x=x_vec, y=z_vec,
-            colorscale='Jet', zmin=0, zmax=q0,
+            colorscale=colorscale_v, zmin=0, zmax=q0,
             colorbar=dict(
                 title=dict(text='Δσz<br>(kPa)', font=dict(size=titulos_size, color='black')),
                 tickfont=dict(size=ejes_size, color='black'), ticks='outside',
             ),
-            contours=dict(
-                coloring='heatmap', showlines=True, showlabels=True,
-                labelfont=dict(size=tick_size, color='white'),
-            ),
-            line=dict(color='rgba(255,255,255,1)', width=1),
+            contours=contours_v,
+            line=dict(color='rgba(255,255,255,1)', width=lw_v),
             hovertemplate='Dist. X : %{x:.2f} m<br>Prof. Z : %{y:.2f} m<br>Δσz : %{z:.3f} kPa<extra></extra>',
             name='Corte Vertical',
         ))
         # Línea horizontal marcando la profundidad Z de análisis
         fig_v.add_shape(
             type='line', x0=x_lo, x1=x_hi, y0=Z_eval, y1=Z_eval,
-            line=dict(color='white', width=2.5, dash='solid'),
+            line=dict(color='white' if paleta_v != "Ninguno" else 'black', width=2.5, dash='solid'),
         )
         fig_v.add_annotation(
             x=x_hi * 0.98, y=Z_eval, text=f' Z = {Z_eval:.2f} m ',
@@ -604,6 +590,7 @@ if st.session_state.get('calculado_mod3', False):
             range=[x_lo, x_hi], constrain='domain', ticks='outside', minor_ticks='outside',
             tickcolor='black', tickfont=dict(size=ejes_size, color='black'),
             zeroline=False, showline=True, linewidth=1.0, linecolor='black', mirror=True,
+            showgrid=(paleta_v == "Ninguno"), gridcolor='lightgray',
         )
         fig_v.update_yaxes(
             title=dict(text='Profundidad Z (m)', font=dict(size=titulos_size, color='black')),
@@ -611,10 +598,10 @@ if st.session_state.get('calculado_mod3', False):
             ticks='outside', minor_ticks='outside', tickcolor='black',
             tickfont=dict(size=ejes_size, color='black'),
             zeroline=False, showline=True, linewidth=1.0, linecolor='black', mirror=True,
+            showgrid=(paleta_v == "Ninguno"), gridcolor='lightgray',
         )
         fig_v.update_layout(
-            showlegend=False, height=560, margin=dict(t=55, b=80, l=60, r=20),
-            updatemenus=crear_botones_vista(tick_size),
+            showlegend=False, height=560, margin=dict(t=55, b=40, l=60, r=20),
         )
         st.plotly_chart(
             fig_v, width="stretch",
@@ -627,33 +614,74 @@ if st.session_state.get('calculado_mod3', False):
             f"<h4 style='font-size: 16px; margin-bottom: 0;'>Fig 2. Vista en Planta a Z = {Z_eval:.2f} m</h4>",
             unsafe_allow_html=True,
         )
+
+        with st.container(horizontal=True, vertical_alignment="center", gap="small"):
+            paleta_p = st.selectbox(
+                "Paleta Fig 2",
+                options=["Jet", "Turbo", "Viridis", "Plasma", "Ninguno"],
+                index=0,
+                label_visibility="collapsed",
+                key="paleta_damy_fig2",
+                width=110,
+            )
+            ver_isob_p = st.toggle("Isóbaras", value=True, key="isob_damy_fig2")
+            ver_labels_p = st.toggle(
+                "Etiquetas",
+                value=True,
+                disabled=not ver_isob_p,
+                key="labels_damy_fig2",
+            )
+            mostrar_poligono = st.toggle("Polígono", value=True, key="poly_damy_fig2")
+
+        colorscale_p = "Jet" if paleta_p == "Ninguno" else paleta_p
+        if paleta_p != "Ninguno" and ver_isob_p:
+            contours_p = dict(
+                coloring="heatmap",
+                showlines=True,
+                showlabels=ver_labels_p,
+                labelfont=dict(size=tick_size, color="white"),
+            )
+            lw_p = 1
+        elif paleta_p != "Ninguno" and not ver_isob_p:
+            contours_p = dict(coloring="heatmap", showlines=False, showlabels=False)
+            lw_p = 0
+        elif paleta_p == "Ninguno" and ver_isob_p:
+            contours_p = dict(
+                coloring="lines",
+                showlines=True,
+                showlabels=ver_labels_p,
+                labelfont=dict(size=tick_size, color="black"),
+            )
+            lw_p = 1
+        else:
+            contours_p = dict(coloring="none", showlines=False, showlabels=False)
+            lw_p = 0
+
         fig_p = go.Figure()
         fig_p.add_trace(go.Contour(
             z=SP, x=x_vec, y=y_vec,
-            colorscale='Jet', zmin=0, zmax=q0,
+            colorscale=colorscale_p, zmin=0, zmax=q0,
             colorbar=dict(
                 title=dict(text='Δσz<br>(kPa)', font=dict(size=titulos_size, color='black')),
                 tickfont=dict(size=ejes_size, color='black'), ticks='outside',
             ),
-            contours=dict(
-                coloring='heatmap', showlines=True, showlabels=True,
-                labelfont=dict(size=tick_size, color='white'),
-            ),
-            line=dict(color='rgba(255,255,255,1)', width=1),
+            contours=contours_p,
+            line=dict(color='rgba(255,255,255,1)', width=lw_p),
             hovertemplate='Dist. X: %{x:.2f} m<br>Dist. Y: %{y:.2f} m<br>Δσz : %{z:.3f} kPa<extra></extra>',
             name='Vista en Planta',
         ))
         # Dibuja el contorno exacto del polígono sobre el mapa de calor
-        fig_p.add_trace(go.Scatter(
-            x=x_poly, y=y_poly, mode='lines+markers',
-            line=dict(color='black', width=2.5),
-            marker=dict(color="#ffffff", size=5),
-            hoverinfo='skip', name='Polígono',
-        ))
+        if mostrar_poligono:
+            fig_p.add_trace(go.Scatter(
+                x=x_poly, y=y_poly, mode='lines+markers',
+                line=dict(color='black', width=2.5),
+                marker=dict(color="#ffffff", size=5),
+                hoverinfo='skip', name='Polígono',
+            ))
         # Línea punteada mostrando por dónde pasa el corte vertical (Y = Yc)
         fig_p.add_shape(
             type='line', x0=x_lo, x1=x_hi, y0=yc, y1=yc,
-            line=dict(color='white', width=2.5, dash='solid'),
+            line=dict(color='white' if paleta_p != "Ninguno" else 'black', width=2.5, dash='solid'),
         )
         fig_p.add_annotation(
             x=x_hi * 0.98, y=yc, text=f' Corte Yc = {yc:.2f} m ',
@@ -665,16 +693,17 @@ if st.session_state.get('calculado_mod3', False):
             range=[x_lo, x_hi], constrain='domain', ticks='outside', minor_ticks='outside',
             tickcolor='black', tickfont=dict(size=ejes_size, color='black'),
             zeroline=False, showline=True, linewidth=1.0, linecolor='black', mirror=True,
+            showgrid=(paleta_p == "Ninguno"), gridcolor='lightgray',
         )
         fig_p.update_yaxes(
             title=dict(text='Distancia Y (m)', font=dict(size=titulos_size, color='black')),
             scaleanchor='x', scaleratio=1, constrain='domain', ticks='outside', minor_ticks='outside',
             tickcolor='black', tickfont=dict(size=ejes_size, color='black'),
             zeroline=False, showline=True, linewidth=1.0, linecolor='black', mirror=True,
+            showgrid=(paleta_p == "Ninguno"), gridcolor='lightgray',
         )
         fig_p.update_layout(
-            showlegend=False, height=560, margin=dict(t=55, b=80, l=60, r=20),
-            updatemenus=crear_botones_vista(tick_size),
+            showlegend=False, height=560, margin=dict(t=55, b=40, l=60, r=20),
         )
         st.plotly_chart(
             fig_p, width="stretch",

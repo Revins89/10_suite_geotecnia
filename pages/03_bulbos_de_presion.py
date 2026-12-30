@@ -150,6 +150,48 @@ col2.metric('q₂ (Plinto 2)', f'{q2:.2f} kPa',icon=":material/vertical_align_bo
 col3.metric('Nodos evaluados', f'{X.size:,}',icon=":material/lens_blur:", border=True)
 col4.metric('Tiempo de cálculo', f'{(t1 - t0) * 1000:.1f} ms',icon=":material/acute:", border=True)
 
+# _________ CONTROLES NATIVOS DE VISUALIZACIÓN _________
+with st.container(horizontal=True, vertical_alignment="center", gap="small"):
+    paleta = st.selectbox(
+        "Paleta de colores",
+        options=["Jet", "Turbo", "Viridis", "Plasma", "Ninguno"],
+        index=0,
+        label_visibility="collapsed",
+        key="paleta_superposicion",
+        width=110,
+    )
+    ver_isob = st.toggle("Isóbaras", value=True, key="isob_superposicion")
+    ver_labels = st.toggle(
+        "Etiquetas",
+        value=True,
+        disabled=not ver_isob,
+        key="labels_superposicion",
+    )
+
+colorscale_sel = "Jet" if paleta == "Ninguno" else paleta
+if paleta != "Ninguno" and ver_isob:
+    contours_cfg = dict(
+        coloring="heatmap",
+        showlines=True,
+        showlabels=ver_labels,
+        labelfont=dict(size=tick_size, color="white"),
+    )
+    lw_cfg = 1
+elif paleta != "Ninguno" and not ver_isob:
+    contours_cfg = dict(coloring="heatmap", showlines=False, showlabels=False)
+    lw_cfg = 0
+elif paleta == "Ninguno" and ver_isob:
+    contours_cfg = dict(
+        coloring="lines",
+        showlines=True,
+        showlabels=ver_labels,
+        labelfont=dict(size=tick_size, color="black"),
+    )
+    lw_cfg = 1
+else:
+    contours_cfg = dict(coloring="none", showlines=False, showlabels=False)
+    lw_cfg = 0
+
 # _________ VISUALIZACIÓN INTERACTIVA (PLOTLY) _________
 fig = go.Figure()
 
@@ -159,19 +201,14 @@ fig.add_trace(
         z=R,
         x=x_vec,
         y=z_vec,
-        colorscale='Jet',
+        colorscale=colorscale_sel,
         colorbar=dict(
                     title=dict(text='Δσz<br>(kPa)',font=dict(size=titulos_size, color='black')),
                     tickfont = dict(size = ejes_size, color='black'),
                     ticks = 'outside'
                     ),
-        contours=dict(
-            coloring='heatmap',
-            showlines=True,
-            showlabels=True,
-            labelfont=dict(size=tick_size, color='white'),
-                    ),
-        line=dict(color='rgba(255,255,255,1)', width=1),
+        contours=contours_cfg,
+        line=dict(color='rgba(255,255,255,1)', width=lw_cfg),
         hovertemplate='Dist. X : %{x:.2f} m<br>Prof. Z : %{y:.2f} m<br>Δσz : %{z:.3f} kPa<extra></extra>',
         name='Bulbos de esfuerzo',
     )
@@ -191,6 +228,8 @@ fig.update_xaxes(
     linewidth=1.0,
     linecolor='black',
     mirror=True,
+    showgrid=(paleta == "Ninguno"),
+    gridcolor='lightgray',
 )
 
 fig.update_yaxes(
@@ -210,85 +249,15 @@ fig.update_yaxes(
     linewidth=1.0,
     linecolor='black',
     mirror=True,
+    showgrid=(paleta == "Ninguno"),
+    gridcolor='lightgray',
 )
 
 fig.update_layout(
     #template='plotly_white',
     showlegend=False,
     height=650,
-    margin=dict(t=60, b=85, l=65, r=40),
-    updatemenus=[
-        dict(
-            type='buttons',
-            direction='right',
-            x=0.5,
-            xanchor='center',
-            y=-0.10,
-            showactive=True,
-            active=0,               # Indica que el botón 0 ("Mapa + Isóbaras") inicia activo
-            bgcolor='#b0c4de',      # Azul acero claro (al activarse pasa a un azul oscuro bien visible)
-            #bordercolor='black',
-            borderwidth=1,
-            font=dict(color='black', size=12),
-            buttons=[
-                dict(
-                    label='Mapa + Isóbaras',
-                    method='restyle',
-                    args=[
-                        {
-                            'contours': {
-                                'coloring': 'heatmap',
-                                'showlines': True,
-                                'showlabels': True,
-                                'labelfont': {'size': tick_size, 'color': 'white'},
-                            },
-                            'line.width': 1,
-                        }
-                    ],
-                ),
-                dict(
-                    label='Mapa de Calor',
-                    method='restyle',
-                    args=[
-                        {
-                            'contours': {
-                                'coloring': 'heatmap',
-                                'showlines': False,
-                                'showlabels': False,
-                            },
-                            'line.width': 0,
-                        }
-                    ],
-                ),
-                dict(
-                    label='Isóbaras',
-                    method='restyle',
-                    args=[
-                        {
-                            'contours': {
-                                'coloring': 'lines',
-                                'showlines': True,
-                                'showlabels': True,
-                                'labelfont': {'size': tick_size, 'color': 'black'},
-                            },
-                            'line.width': 1,
-                        }
-                    ],
-                ),
-                dict(
-                    label='Mostrar Valores',
-                    method='restyle',
-                    args=[{'contours.showlabels': True,
-                           'contours.labelfont.size': tick_size,}],
-                ),
-                dict(
-                    label='Ocultar Valores',
-                    method='restyle',
-                    args=[{'contours.showlabels': False}],
-                ),
-            ],
-        )
-    ],
+    margin=dict(t=60, b=40, l=65, r=40),
 )
 
 config = {
